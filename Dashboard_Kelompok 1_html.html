@@ -1,0 +1,476 @@
+ <!DOCTYPE html><html><head><meta charset="UTF-8"><title>TA.py</title> <style> body { font-family: Consolas, monospace; background: #f5f7fb; padding: 1rem; }
+pre { white-space: pre-wrap; }
+.keyword { color: #0000ff; font-weight: 600; }
+.string { color: #a31515; }
+.comment { color: #008000; font-style: italic; }
+.number { color: #098658; } </style></head><body><pre><span class="keyword">import</span> streamlit <span class="keyword">as</span> st
+<span class="keyword">import</span> pandas <span class="keyword">as</span> pd
+<span class="keyword">import</span> numpy <span class="keyword">as</span> np
+<span class="keyword">import</span> plotly.express <span class="keyword">as</span> px
+<span class="keyword">import</span> plotly.graph_objects <span class="keyword">as</span> gw
+<span class="keyword">import</span> matplotlib.pyplot <span class="keyword">as</span> plt
+<span class="keyword">import</span> seaborn <span class="keyword">as</span> sns  
+<span class="keyword">from</span> plotly.subplots <span class="keyword">import</span> make_subplots
+
+<span <span class="keyword">class</span>=<span <span class="keyword">class</span>="string">"comment"</span>># --- KONFIGURASI HALAMAN ---</span>
+st.set_page_config(
+    page_title=<span <span class="keyword">class</span>="string">"Pemantauan Perubahan Iklim Wilayah Perairan Selatan Jawa"</span>, 
+    layout=<span <span class="keyword">class</span>="string">"wide"</span>,
+    initial_sidebar_state=<span <span class="keyword">class</span>="string">"expanded"</span>
+)
+
+<span <span class="keyword">class</span>=<span <span class="keyword">class</span>="string">"comment"</span>># --- STYLE TAMBAHAN KUSTOM (CSS UNTUK MEMPERBESAR &amp; HALAMAN PEMBUKA WEBSITE) ---</span>
+st.markdown(<span <span class="keyword">class</span>="string">""</span>"
+    &lt;style&gt;/
+    /* Mengoptimalkan ruang agar teks &amp; grafik lebih besar */
+    .block-container {padding-top: <span <span class="keyword">class</span>="number">1</span>.5rem; padding-bottom: 2rem;}
+    
+    /* Memperbesar ukuran teks global dashboard */
+    html, body, [data-testid=<span <span class="keyword">class</span>="string">"stMarkdownContainer"</span>] p {
+        font-size: 17px !important;
+        line-height: <span <span class="keyword">class</span>="number">1.6</span> !important;
+    }
+    
+    /* Ukuran Judul Utama */
+    h1 {color: <span <span class="keyword">class</span>=<span <span class="keyword">class</span>="string">"comment"</span>>#1E3A8A; font-weight: <span <span class="keyword">class</span>="number">800</span>; font-size: <span <span class="keyword">class</span>="number">2</span>.3rem !important;}</span>
+    
+    /* Ukuran Sub-Judul Konten */
+    h2 {color: <span <span class="keyword">class</span>=<span <span class="keyword">class</span>="string">"comment"</span>>#0F172A; font-weight: <span <span class="keyword">class</span>="number">700</span>; font-size: <span <span class="keyword">class</span>="number">1</span>.8rem !important; margin-top: 15px !important;}</span>
+    h3 {color: <span <span class="keyword">class</span>=<span <span class="keyword">class</span>="string">"comment"</span>>#1E40AF; font-weight: <span <span class="keyword">class</span>="number">600</span>; font-size: <span <span class="keyword">class</span>="number">1</span>.4rem !important;}</span>
+    
+    /* Desain Hero Section (Halaman Pembuka) */
+    .hero-section {
+        background: linear-gradient(135deg, <span <span class="keyword">class</span>=<span <span class="keyword">class</span>="string">"comment"</span>>#1E3A8A <span <span class="keyword">class</span>="number">0</span>%, #0284C7 <span <span class="keyword">class</span>="number">100</span>%);</span>
+        padding: 50px 30px;
+        border-radius: 15px;
+        color: white;
+        text-align: center;
+        margin-bottom: 30px;
+        box-shadow: <span <span class="keyword">class</span>="number">0</span> 4px 15px rgba(<span <span class="keyword">class</span>="number">30</span>, <span <span class="keyword">class</span>="number">58</span>, <span <span class="keyword">class</span>="number">138</span>, <span <span class="keyword">class</span>="number">0.2</span>);
+    }
+    .hero-section h1 {
+        color: white !important;
+        font-size: <span <span class="keyword">class</span>="number">2</span>.8rem !important;
+        margin-bottom: 15px !important;
+    }
+    .hero-section p {
+        font-size: <span <span class="keyword">class</span>="number">1</span>.3rem !important;
+        opacity: <span <span class="keyword">class</span>="number">0.9</span>;
+        max-width: 800px;
+        margin: <span <span class="keyword">class</span>="number">0</span> auto !important;
+    }
+    
+    /* Card Info Parameter */
+    .param-card {
+        background-color: <span <span class="keyword">class</span>=<span <span class="keyword">class</span>="string">"comment"</span>>#F8FAFC;</span>
+        padding: 25px;
+        border-radius: 12px;
+        border-left: 5px solid <span <span class="keyword">class</span>=<span <span class="keyword">class</span>="string">"comment"</span>>#0284C7;</span>
+        box-shadow: <span <span class="keyword">class</span>="number">0</span> 2px 5px rgba(<span <span class="keyword">class</span>="number">0</span>,<span <span class="keyword">class</span>="number">0</span>,<span <span class="keyword">class</span>="number">0</span>,<span <span class="keyword">class</span>="number">0.05</span>);
+        height: <span <span class="keyword">class</span>="number">100</span>%;
+    }
+    
+    /* Footer Moderen */
+    .footer {
+        background-color: <span <span class="keyword">class</span>=<span <span class="keyword">class</span>="string">"comment"</span>>#F1F5F9;</span>
+        padding: 25px;
+        border-radius: 12px;
+        text-align: center;
+        margin-top: 60px;
+        border-top: 5px solid <span <span class="keyword">class</span>=<span <span class="keyword">class</span>="string">"comment"</span>>#1E3A8A;</span>
+    }
+    &lt;/style&gt;/
+<span <span class="keyword">class</span>="string">""</span>", unsafe_allow_html=<span class="keyword">True</span>)
+
+<span <span class="keyword">class</span>=<span <span class="keyword">class</span>="string">"comment"</span>># --- FUNGSI LOADING DATA (CACHE AGAR CEPAT) ---</span>
+@st.cache_data
+<span class="keyword">def</span> load_data():
+    df_sst = pd.read_csv(<span <span class="keyword">class</span>="string">'sst_2022_2024.csv'</span>)
+    df_precip = pd.read_csv(<span <span class="keyword">class</span>="string">'precipitation.csv'</span>)
+    df_enso = pd.read_csv(<span <span class="keyword">class</span>="string">'enso_2022_2024.csv'</span>)
+    df_wind = pd.read_csv(<span <span class="keyword">class</span>="string">'wind_uv.csv'</span>)
+    
+    <span <span class="keyword">class</span>=<span <span class="keyword">class</span>="string">"comment"</span>># Konversi waktu ke datetime</span>
+    df_sst[<span <span class="keyword">class</span>="string">'valid_time'</span>] = pd.to_datetime(df_sst[<span <span class="keyword">class</span>="string">'valid_time'</span>])
+    df_precip[<span <span class="keyword">class</span>="string">'valid_time'</span>] = pd.to_datetime(df_precip[<span <span class="keyword">class</span>="string">'valid_time'</span>])
+    df_enso[<span <span class="keyword">class</span>="string">'time'</span>] = pd.to_datetime(df_enso[<span <span class="keyword">class</span>="string">'time'</span>])
+    df_wind[<span <span class="keyword">class</span>="string">'valid_time'</span>] = pd.to_datetime(df_wind[<span <span class="keyword">class</span>="string">'valid_time'</span>])
+    
+    <span <span class="keyword">class</span>=<span <span class="keyword">class</span>="string">"comment"</span>># Ekstrak komponen waktu</span>
+    <span class="keyword">for</span> df <span class="keyword">in</span> [df_sst, df_precip, df_wind]:
+        df[<span <span class="keyword">class</span>="string">'tahun'</span>] = df[<span <span class="keyword">class</span>="string">'valid_time'</span>].dt.year
+        df[<span <span class="keyword">class</span>="string">'bulan'</span>] = df[<span <span class="keyword">class</span>="string">'valid_time'</span>].dt.month
+        
+    <span class="keyword">return</span> df_sst, df_precip, df_enso, df_wind
+
+<span class="keyword">try</span>:
+    df_sst, df_precip, df_enso, df_wind = load_data()
+<span class="keyword">except</span> Exception <span class="keyword">as</span> e:
+    st.error(f<span <span class="keyword">class</span>="string">"Gagal memuat data. Pastikan semua file CSV berada di direktori yang sama. Error: {e}"</span>)
+    st.stop()
+
+<span <span class="keyword">class</span>=<span <span class="keyword">class</span>="string">"comment"</span>># ==============================================================================</span>
+<span <span class="keyword">class</span>=<span <span class="keyword">class</span>="string">"comment"</span>># SIDEBAR UTAMA: SEBAGAI PENGGANTI HALAMAN (MENU NAVIGASI)</span>
+<span <span class="keyword">class</span>=<span <span class="keyword">class</span>="string">"comment"</span>># ==============================================================================</span>
+st.sidebar.image(<span <span class="keyword">class</span>="string">"https://img.icons8.com/fluent/<span <span class="keyword">class</span>="number">96</span>/<span <span class="keyword">class</span>="number">000000</span>/climate-change.png"</span>, width=<span <span class="keyword">class</span>="number">85</span>)
+st.sidebar.title(<span <span class="keyword">class</span>="string">"🧭 Navigasi Menu"</span>)
+st.sidebar.markdown(<span <span class="keyword">class</span>="string">"Silakan pilih halaman di bawah untuk mengeksplorasi visualisasi data:"</span>)
+
+<span <span class="keyword">class</span>=<span <span class="keyword">class</span>="string">"comment"</span>># Fungsi Sidebar Utama sebagai Pengganti Halaman (Page Selector)</span>
+menu_halaman = st.sidebar.radio(
+    <span <span class="keyword">class</span>="string">"Pilih Halaman Analisis:"</span>,
+    [
+        <span <span class="keyword">class</span>="string">"👋 Selamat Datang"</span>,
+        <span <span class="keyword">class</span>="string">"🌡️ Sebaran SPL Spasial"</span>, 
+        <span <span class="keyword">class</span>="string">"🌧️ Analisis Curah Hujan"</span>, 
+        <span <span class="keyword">class</span>="string">"🌊 Dinamika Hubungan ENSO"</span>, 
+        <span <span class="keyword">class</span>="string">"💨 Karakteristik Windrose"</span>
+    ]
+)
+
+st.sidebar.markdown(<span <span class="keyword">class</span>="string">"---"</span>)
+st.sidebar.markdown(<span <span class="keyword">class</span>="string">""</span>"
+💡 **Petunjuk Analisis:**
+* Gunakan menu navigasi di atas untuk berpindah topik visualisasi.
+* Arahkan kursor (*Hover*) pada grafik untuk membaca besaran nilai numerik fisis secara presisi.
+<span <span class="keyword">class</span>="string">""</span>")
+
+
+<span <span class="keyword">class</span>=<span <span class="keyword">class</span>="string">"comment"</span>># ==============================================================================</span>
+<span <span class="keyword">class</span>=<span <span class="keyword">class</span>="string">"comment"</span>># HALAMAN <span <span class="keyword">class</span>="number">1</span>: WELCOME / LANDING PAGE (SISTEM WEBSITE)</span>
+<span <span class="keyword">class</span>=<span <span class="keyword">class</span>="string">"comment"</span>># ==============================================================================</span>
+<span class="keyword">if</span> menu_halaman == <span <span class="keyword">class</span>="string">"👋 Selamat Datang"</span>:
+    <span <span class="keyword">class</span>=<span <span class="keyword">class</span>="string">"comment"</span>># Hero Section pembuka ala Website Profesional</span>
+    st.markdown(<span <span class="keyword">class</span>="string">""</span>"
+        &lt;div <span class="keyword">class</span>=<span <span class="keyword">class</span>="string">"hero-section"</span>&gt;/
+            &lt;h1&gt;/Selamat Datang&lt;/h1&gt;/
+            &lt;p&gt;/Platform Pemantauan Perubahan Iklim Global dan Dinamika Oseanografi di Wilayah Perairan Selatan Jawa (Periode <span <span class="keyword">class</span>="number">2022</span>-<span <span class="keyword">class</span>="number">2024</span>)&lt;/p&gt;/
+        &lt;/div&gt;/
+    <span <span class="keyword">class</span>="string">""</span>", unsafe_allow_html=<span class="keyword">True</span>)
+    
+    st.header(<span <span class="keyword">class</span>="string">"📌 Tentang Sistem Monitoring"</span>)
+    st.markdown(<span <span class="keyword">class</span>="string">""</span>"
+    Dashboard ini dikembangkan untuk mengkaji variabilitas iklim laut di **Perairan Selatan Jawa**. 
+    Kawasan ini memiliki nilai strategis tinggi baik secara ekologis maupun ekonomi, namun sangat rentan terhadap anomali cuaca global. 
+    Melalui integrasi data satelit dan stasiun iklim, sistem ini menyajikan visualisasi data yang komprehensif, interaktif, dan mudah dipahami.
+    <span <span class="keyword">class</span>="string">""</span>")
+    
+    st.markdown(<span <span class="keyword">class</span>="string">"&lt;br&gt;/"</span>, unsafe_allow_html=<span class="keyword">True</span>)
+    st.subheader(<span <span class="keyword">class</span>="string">"🔍 Parameter Iklim yang Dapat Anda Eksplorasi:"</span>)
+    
+    <span <span class="keyword">class</span>=<span <span class="keyword">class</span>="string">"comment"</span>># Layout Grid Card untuk pengenalan fitur parameter</span>
+    col_c1, col_c2 = st.columns(<span <span class="keyword">class</span>="number">2</span>)
+    with col_c1:
+        st.markdown(<span <span class="keyword">class</span>="string">""</span>"
+            &lt;div <span class="keyword">class</span>=<span <span class="keyword">class</span>="string">"param-card"</span>&gt;/
+                &lt;h4&gt;/🌡️ Suhu Permukaan Laut (SPL)&lt;/h4&gt;/
+                &lt;p style=<span <span class="keyword">class</span>="string">"font-size:15px; color:<span <span class="keyword">class</span>="</span>comment<span <span class="keyword">class</span>="string">">#<span <span class="keyword">class</span>="number">475569</span>;"</span>&gt;/Menampilkan peta spasial kontinu rata-rata SPL tahunan. Berguna untuk mendeteksi indikasi pemanasan massa air maupun fenomena &lt;i&gt;/upwelling&lt;/i&gt;/ (penurunan suhu permukaan air laut akibat pengangkatan massa air kaya nutrien dari kolom dalam).&lt;/p&gt;/</span>
+            &lt;/div&gt;/
+        <span <span class="keyword">class</span>="string">""</span>", unsafe_allow_html=<span class="keyword">True</span>)
+        st.markdown(<span <span class="keyword">class</span>="string">"&lt;br&gt;/"</span>, unsafe_allow_html=<span class="keyword">True</span>)
+        st.markdown(<span <span class="keyword">class</span>="string">""</span>"
+            &lt;div <span class="keyword">class</span>=<span <span class="keyword">class</span>="string">"param-card"</span>&gt;/
+                &lt;h4&gt;/🌊 Dinamika Hubungan ENSO (ONI)&lt;/h4&gt;/
+                &lt;p style=<span <span class="keyword">class</span>="string">"font-size:15px; color:<span <span class="keyword">class</span>="</span>comment<span <span class="keyword">class</span>="string">">#<span <span class="keyword">class</span>="number">475569</span>;"</span>&gt;/Analisis korelasi fisis antara anomali suhu Samudra Pasifik Ekuator (Indeks ONI) terhadap stabilitas iklim regional dan dampaknya pada fluktuasi curah hujan tahunan.&lt;/p&gt;/</span>
+            &lt;/div&gt;/
+        <span <span class="keyword">class</span>="string">""</span>", unsafe_allow_html=<span class="keyword">True</span>)
+
+    with col_c2:
+        st.markdown(<span <span class="keyword">class</span>="string">""</span>"
+            &lt;div <span class="keyword">class</span>=<span <span class="keyword">class</span>="string">"param-card"</span>&gt;/
+                &lt;h4&gt;/🌧️ Variabilitas Curah Hujan&lt;/h4&gt;/
+                &lt;p style=<span <span class="keyword">class</span>="string">"font-size:15px; color:<span <span class="keyword">class</span>="</span>comment<span <span class="keyword">class</span>="string">">#<span <span class="keyword">class</span>="number">475569</span>;"</span>&gt;/Menyajikan tren temporal bulanan serta matriks hulu ke hilir (Heatmap) curah hujan dalam satuan milimeter (mm) untuk mengidentifikasi pergeseran puncak musim basah dan kering.&lt;/p&gt;/</span>
+            &lt;/div&gt;/
+        <span <span class="keyword">class</span>="string">""</span>", unsafe_allow_html=<span class="keyword">True</span>)
+        st.markdown(<span <span class="keyword">class</span>="string">"&lt;br&gt;/"</span>, unsafe_allow_html=<span class="keyword">True</span>)
+        st.markdown(<span <span class="keyword">class</span>="string">""</span>"
+            &lt;div <span class="keyword">class</span>=<span <span class="keyword">class</span>="string">"param-card"</span>&gt;/
+                &lt;h4&gt;/💨 Karakteristik Windrose&lt;/h4&gt;/
+                &lt;p style=<span <span class="keyword">class</span>="string">"font-size:15px; color:<span <span class="keyword">class</span>="</span>comment<span <span class="keyword">class</span>="string">">#<span <span class="keyword">class</span>="number">475569</span>;"</span>&gt;/Plot diagram windrose polar interaktif yang memetakan arah dominan serta kelas kecepatan angin (m/s) hasil dekomposisi vektor angin komponen u10 dan v10.&lt;/p&gt;/</span>
+            &lt;/div&gt;/
+        <span <span class="keyword">class</span>="string">""</span>", unsafe_allow_html=<span class="keyword">True</span>)
+        
+    st.markdown(<span <span class="keyword">class</span>="string">"&lt;br&gt;/"</span>, unsafe_allow_html=<span class="keyword">True</span>)
+    st.success(<span <span class="keyword">class</span>="string">"👈 **Silakan klik salah satu menu Navigasi Menu di sidebar sebelah kiri** untuk mulai melihat data visualisasi secara mendalam!"</span>)
+
+<span <span class="keyword">class</span>=<span <span class="keyword">class</span>="string">"comment"</span>># ==============================================================================</span>
+<span <span class="keyword">class</span>=<span <span class="keyword">class</span>="string">"comment"</span>># HALAMAN <span <span class="keyword">class</span>="number">2</span>: SEBARAN SPL SPASIAL</span>
+<span <span class="keyword">class</span>=<span <span class="keyword">class</span>="string">"comment"</span>># ==============================================================================</span>
+<span class="keyword">elif</span> menu_halaman == <span <span class="keyword">class</span>="string">"🌡️ Sebaran SPL Spasial"</span>:
+    st.title(<span <span class="keyword">class</span>="string">"🌡️ Sebaran Suhu Permukaan Laut (SPL) Tahunan"</span>)
+    st.markdown(<span <span class="keyword">class</span>="string">"Analisis komparatif spasial menunjukkan fluktuasi termal tahunan di sepanjang lintang perairan."</span>)
+    st.markdown(<span <span class="keyword">class</span>="string">"---"</span>)
+    
+    col1, col2, col3 = st.columns(<span <span class="keyword">class</span>="number">3</span>)
+    tahun_spl = [<span <span class="keyword">class</span>="number">2022</span>, <span <span class="keyword">class</span>="number">2023</span>, <span <span class="keyword">class</span>="number">2024</span>]
+    kolom_spl = [col1, col2, col3]
+    
+    <span class="keyword">for</span> thn, col <span class="keyword">in</span> zip(tahun_spl, kolom_spl):
+        with col:
+            st.subheader(f<span <span class="keyword">class</span>="string">"SPL Tahun {thn}"</span>)
+            df_sst_year = df_sst[df_sst[<span <span class="keyword">class</span>="string">'tahun'</span>] == thn].groupby([<span <span class="keyword">class</span>="string">'latitude'</span>, <span <span class="keyword">class</span>="string">'longitude'</span>])[<span <span class="keyword">class</span>="string">'sst'</span>].mean().reset_index()
+            
+            <span class="keyword">if</span> df_sst_year[<span <span class="keyword">class</span>="string">'sst'</span>].mean() &gt;/ <span <span class="keyword">class</span>="number">100</span>:
+                df_sst_year[<span <span class="keyword">class</span>="string">'sst'</span>] = df_sst_year[<span <span class="keyword">class</span>="string">'sst'</span>] - <span <span class="keyword">class</span>="number">273.15</span>
+            
+            <span <span class="keyword">class</span>=<span <span class="keyword">class</span>="string">"comment"</span>># PERUBAHAN: mapbox_style diubah ke <span <span class="keyword">class</span>="string">"carto-positron"</span> agar garis pantai &amp; batas daratan terlihat jelas</span>
+            fig = px.scatter_mapbox(df_sst_year, lat=<span <span class="keyword">class</span>="string">"latitude"</span>, lon=<span <span class="keyword">class</span>="string">"longitude"</span>, color=<span <span class="keyword">class</span>="string">"sst"</span>,
+                                    size=np.ones(len(df_sst_year)), 
+                                    size_max=<span <span class="keyword">class</span>="number">15</span>,                    
+                                    center=dict(lat=df_sst_year[<span <span class="keyword">class</span>="string">'latitude'</span>].mean(), lon=df_sst_year[<span <span class="keyword">class</span>="string">'longitude'</span>].mean()),
+                                    color_continuous_scale=<span <span class="keyword">class</span>="string">"Jet"</span>, zoom=<span <span class="keyword">class</span>="number">5.3</span>,
+                                    mapbox_style=<span <span class="keyword">class</span>="string">"carto-positron"</span>, title=f<span <span class="keyword">class</span>="string">"Rata-rata SPL {thn} (°C)"</span>)
+            
+            fig.update_traces(marker=dict(opacity=<span <span class="keyword">class</span>="number">0.90</span>))
+            
+            <span <span class="keyword">class</span>=<span <span class="keyword">class</span>="string">"comment"</span>># TAMBAHAN: Memastikan layout peta menampilkan detail batas wilayah/grid dengan tegas</span>
+            fig.update_layout(
+                margin={<span <span class="keyword">class</span>="string">"r"</span>:<span <span class="keyword">class</span>="number">0</span>,<span <span class="keyword">class</span>="string">"t"</span>:<span <span class="keyword">class</span>="number">60</span>,<span <span class="keyword">class</span>="string">"l"</span>:<span <span class="keyword">class</span>="number">0</span>,<span <span class="keyword">class</span>="string">"b"</span>:<span <span class="keyword">class</span>="number">0</span>}, 
+                font=dict(size=<span <span class="keyword">class</span>="number">14</span>),
+                mapbox=dict(
+                    bearing=<span <span class="keyword">class</span>="number">0</span>,
+                    pitch=<span <span class="keyword">class</span>="number">0</span>
+                )
+            )
+            st.plotly_chart(fig, use_container_width=<span class="keyword">True</span>)
+
+<span <span class="keyword">class</span>=<span <span class="keyword">class</span>="string">"comment"</span>># ==============================================================================</span>
+<span <span class="keyword">class</span>=<span <span class="keyword">class</span>="string">"comment"</span>># HALAMAN <span <span class="keyword">class</span>="number">3</span>: ANALISIS CURAH HUJAN</span>
+<span <span class="keyword">class</span>=<span <span class="keyword">class</span>="string">"comment"</span>># ==============================================================================</span>
+<span class="keyword">elif</span> menu_halaman == <span <span class="keyword">class</span>="string">"🌧️ Analisis Curah Hujan"</span>:
+    st.title(<span <span class="keyword">class</span>="string">"🌧️ Analisis Spasial dan Temporal Curah Hujan"</span>)
+    st.markdown(<span <span class="keyword">class</span>="string">"---"</span>)
+    
+    st.subheader(<span <span class="keyword">class</span>="string">"Heatmap Interaktif Rata-rata Curah Hujan Selatan Jawa"</span>)
+    rain_df = df_precip.copy()
+    rain_df[<span <span class="keyword">class</span>="string">"tp"</span>] = rain_df[<span <span class="keyword">class</span>="string">"tp"</span>] * <span <span class="keyword">class</span>="number">1000</span>  
+    rain_df[<span <span class="keyword">class</span>="string">"year"</span>] = rain_df[<span <span class="keyword">class</span>="string">"valid_time"</span>].dt.year
+    rain_df[<span <span class="keyword">class</span>="string">"month"</span>] = rain_df[<span <span class="keyword">class</span>="string">"valid_time"</span>].dt.month
+    
+    pivot = rain_df.pivot_table(index=<span <span class="keyword">class</span>="string">"year"</span>, columns=<span <span class="keyword">class</span>="string">"month"</span>, values=<span <span class="keyword">class</span>="string">"tp"</span>, aggfunc=<span <span class="keyword">class</span>="string">"mean"</span>)
+    nama_bulan = [<span <span class="keyword">class</span>="string">'Jan'</span>, <span <span class="keyword">class</span>="string">'Feb'</span>, <span <span class="keyword">class</span>="string">'Mar'</span>, <span <span class="keyword">class</span>="string">'Apr'</span>, <span <span class="keyword">class</span>="string">'Mei'</span>, <span <span class="keyword">class</span>="string">'Jun'</span>, <span <span class="keyword">class</span>="string">'Jul'</span>, <span <span class="keyword">class</span>="string">'Agu'</span>, <span <span class="keyword">class</span>="string">'Sep'</span>, <span <span class="keyword">class</span>="string">'Okt'</span>, <span <span class="keyword">class</span>="string">'Nov'</span>, <span <span class="keyword">class</span>="string">'Des'</span>]
+    
+    fig_hm = px.imshow(
+        pivot.values,
+        labels=dict(x=<span <span class="keyword">class</span>="string">"Bulan"</span>, y=<span <span class="keyword">class</span>="string">"Tahun"</span>, color=<span <span class="keyword">class</span>="string">"Curah Hujan (mm)"</span>),
+        x=nama_bulan,
+        y=pivot.index.astype(str), 
+        color_continuous_scale=<span <span class="keyword">class</span>="string">"Blues"</span>,
+        text_auto=<span <span class="keyword">class</span>="string">".1f"</span>, 
+        aspect=<span <span class="keyword">class</span>="string">"auto"</span>
+    )
+    fig_hm.update_layout(
+        xaxis_title=<span <span class="keyword">class</span>="string">"Bulan"</span>,
+        yaxis_title=<span <span class="keyword">class</span>="string">"Tahun"</span>,
+        font=dict(size=<span <span class="keyword">class</span>="number">14</span>)
+    )
+    st.plotly_chart(fig_hm, use_container_width=<span class="keyword">True</span>)
+            
+    st.markdown(<span <span class="keyword">class</span>="string">"---"</span>)
+    
+    st.subheader(<span <span class="keyword">class</span>="string">"Grafik Timeseries Rata-Rata Curah Hujan Bulanan (<span <span class="keyword">class</span>="number">2022</span>-<span <span class="keyword">class</span>="number">2024</span>)"</span>)
+    df_p_ts = df_precip.copy()
+    df_p_ts[<span <span class="keyword">class</span>="string">'tp'</span>] = df_p_ts[<span <span class="keyword">class</span>="string">'tp'</span>] * <span <span class="keyword">class</span>="number">1000</span> 
+    df_p_ts[<span <span class="keyword">class</span>="string">'bulan_tahun'</span>] = df_p_ts[<span <span class="keyword">class</span>="string">'valid_time'</span>].dt.to_period(<span <span class="keyword">class</span>="string">'M'</span>).astype(str)
+    df_p_ts_grouped = df_p_ts.groupby(<span <span class="keyword">class</span>="string">'bulan_tahun'</span>)[<span <span class="keyword">class</span>="string">'tp'</span>].mean().reset_index()
+    
+    fig_ts = px.line(df_p_ts_grouped, x=<span <span class="keyword">class</span>="string">'bulan_tahun'</span>, y=<span <span class="keyword">class</span>="string">'tp'</span>, markers=<span class="keyword">True</span>,
+                     labels={<span <span class="keyword">class</span>="string">'bulan_tahun'</span>: <span <span class="keyword">class</span>="string">'Waktu (Bulan)'</span>, <span <span class="keyword">class</span>="string">'tp'</span>: <span <span class="keyword">class</span>="string">'Rata-rata Curah Hujan (mm)'</span>},
+                     title=<span <span class="keyword">class</span>="string">"Tren Curah Hujan Bulanan Periode <span <span class="keyword">class</span>="number">2022</span>-<span <span class="keyword">class</span>="number">2024</span> (mm)"</span>,
+                     color_discrete_sequence=[<span <span class="keyword">class</span>="string">'<span <span class="keyword">class</span>="comment">#1f77b4'</span>])</span>
+    fig_ts.update_layout(xaxis_tickangle=-<span <span class="keyword">class</span>="number">45</span>, font=dict(size=<span <span class="keyword">class</span>="number">14</span>))
+    st.plotly_chart(fig_ts, use_container_width=<span class="keyword">True</span>)
+
+<span <span class="keyword">class</span>=<span <span class="keyword">class</span>="string">"comment"</span>># ==============================================================================</span>
+<span <span class="keyword">class</span>=<span <span class="keyword">class</span>="string">"comment"</span>># HALAMAN <span <span class="keyword">class</span>="number">4</span>: DINAMIKA HUBUNGAN ENSO (TERMASUK HUBUNGAN SPL VS ENSO)</span>
+<span <span class="keyword">class</span>=<span <span class="keyword">class</span>="string">"comment"</span>># ==============================================================================</span>
+<span class="keyword">elif</span> menu_halaman == <span <span class="keyword">class</span>="string">"🌊 Dinamika Hubungan ENSO"</span>:
+    st.title(<span <span class="keyword">class</span>="string">"🌊 Analisis Hubungan ENSO (ONI), Curah Hujan, dan SPL"</span>)
+    st.markdown(<span <span class="keyword">class</span>="string">"Bagian ini memetakan relasi timbal balik fisis antara dinamika indeks osilasi global (ONI) dengan iklim mikro regional perairan."</span>)
+    st.markdown(<span <span class="keyword">class</span>="string">"---"</span>)
+    
+    nama_bulan = [<span <span class="keyword">class</span>="string">'Jan'</span>, <span <span class="keyword">class</span>="string">'Feb'</span>, <span <span class="keyword">class</span>="string">'Mar'</span>, <span <span class="keyword">class</span>="string">'Apr'</span>, <span <span class="keyword">class</span>="string">'Mei'</span>, <span <span class="keyword">class</span>="string">'Jun'</span>, <span <span class="keyword">class</span>="string">'Jul'</span>, <span <span class="keyword">class</span>="string">'Agu'</span>, <span <span class="keyword">class</span>="string">'Sep'</span>, <span <span class="keyword">class</span>="string">'Okt'</span>, <span <span class="keyword">class</span>="string">'Nov'</span>, <span <span class="keyword">class</span>="string">'Des'</span>]
+    
+    <span <span class="keyword">class</span>=<span <span class="keyword">class</span>="string">"comment"</span>># --------------------------------------------------------------------------</span>
+    <span <span class="keyword">class</span>=<span <span class="keyword">class</span>="string">"comment"</span>># SUB-BAGIAN A: ENSO VS CURAH HUJAN (KODE EKSISTING)</span>
+    <span <span class="keyword">class</span>=<span <span class="keyword">class</span>="string">"comment"</span>># --------------------------------------------------------------------------</span>
+    st.subheader(<span <span class="keyword">class</span>="string">"<span <span class="keyword">class</span>="number">1</span>. Hubungan Indeks ONI vs Curah Hujan"</span>)
+    col_e1, col_e2 = st.columns([<span <span class="keyword">class</span>="number">3</span>, <span <span class="keyword">class</span>="number">2</span>])
+    
+    df_p_all = df_precip.copy()
+    df_p_all[<span <span class="keyword">class</span>="string">'tp'</span>] = df_p_all[<span <span class="keyword">class</span>="string">'tp'</span>] * <span <span class="keyword">class</span>="number">1000</span>
+    df_p_monthly = df_p_all.groupby([<span <span class="keyword">class</span>="string">'tahun'</span>, <span <span class="keyword">class</span>="string">'bulan'</span>])[<span <span class="keyword">class</span>="string">'tp'</span>].mean().reset_index()
+    df_correl = pd.merge(df_p_monthly, df_enso, left_on=[<span <span class="keyword">class</span>="string">'tahun'</span>, <span <span class="keyword">class</span>="string">'bulan'</span>], right_on=[<span <span class="keyword">class</span>="string">'year'</span>, <span <span class="keyword">class</span>="string">'month'</span>])
+    
+    with col_e1:
+        st.markdown(<span <span class="keyword">class</span>="string">"**Grafik Batang Curah Hujan Bulanan vs Garis Indeks ONI (Tahun <span <span class="keyword">class</span>="number">2023</span>)**"</span>)
+        df_p_2023 = df_precip[df_precip[<span <span class="keyword">class</span>="string">'tahun'</span>] == <span <span class="keyword">class</span>="number">2023</span>].copy()
+        df_p_2023[<span <span class="keyword">class</span>="string">'tp'</span>] = df_p_2023[<span <span class="keyword">class</span>="string">'tp'</span>] * <span <span class="keyword">class</span>="number">1000</span> 
+        df_p_2023[<span <span class="keyword">class</span>="string">'month'</span>] = df_p_2023[<span <span class="keyword">class</span>="string">'valid_time'</span>].dt.month
+        df_p_2023_monthly = df_p_2023.groupby(<span <span class="keyword">class</span>="string">'month'</span>)[<span <span class="keyword">class</span>="string">'tp'</span>].mean().reset_index()
+        
+        df_enso_2023 = df_enso[df_enso[<span <span class="keyword">class</span>="string">'year'</span>] == <span <span class="keyword">class</span>="number">2023</span>].sort_values(<span <span class="keyword">class</span>="string">'month'</span>)
+        df_gabung_2023 = pd.merge(df_p_2023_monthly, df_enso_2023, on=<span <span class="keyword">class</span>="string">'month'</span>)
+        df_gabung_2023[<span <span class="keyword">class</span>="string">'nama_bulan'</span>] = [nama_bulan[m-<span <span class="keyword">class</span>="number">1</span>] <span class="keyword">for</span> m <span class="keyword">in</span> df_gabung_2023[<span <span class="keyword">class</span>="string">'month'</span>]]
+        
+        fig_enso = make_subplots(specs=[[{<span <span class="keyword">class</span>="string">"secondary_y"</span>: <span class="keyword">True</span>}]])
+        fig_enso.add_trace(
+            gw.Bar(x=df_gabung_2023[<span <span class="keyword">class</span>="string">'nama_bulan'</span>], y=df_gabung_2023[<span <span class="keyword">class</span>="string">'tp'</span>], name=<span <span class="keyword">class</span>="string">"Curah Hujan (mm)"</span>, marker_color=<span <span class="keyword">class</span>="string">'aquamarine'</span>),
+            secondary_y=<span class="keyword">False</span>,
+        )
+        fig_enso.add_trace(
+            gw.Scatter(x=df_gabung_2023[<span <span class="keyword">class</span>="string">'nama_bulan'</span>], y=df_gabung_2023[<span <span class="keyword">class</span>="string">'oni'</span>], name=<span <span class="keyword">class</span>="string">"Indeks ONI (ENSO)"</span>, marker_color=<span <span class="keyword">class</span>="string">'crimson'</span>, mode=<span <span class="keyword">class</span>="string">'lines+markers'</span>),
+            secondary_y=<span class="keyword">True</span>,
+        )
+        fig_enso.update_layout(xaxis_title=<span <span class="keyword">class</span>="string">"Bulan"</span>, font=dict(size=<span <span class="keyword">class</span>="number">14</span>))
+        fig_enso.update_yaxes(title_text=<span <span class="keyword">class</span>="string">"&lt;b&gt;/Curah Hujan (mm)&lt;/b&gt;/"</span>, secondary_y=<span class="keyword">False</span>)
+        fig_enso.update_yaxes(title_text=<span <span class="keyword">class</span>="string">"&lt;b&gt;/Indeks ONI&lt;/b&gt;/"</span>, secondary_y=<span class="keyword">True</span>)
+        st.plotly_chart(fig_enso, use_container_width=<span class="keyword">True</span>)
+        
+    with col_e2:
+        st.markdown(<span <span class="keyword">class</span>="string">"**Grafik Korelasi (Scatter Plot) Indeks ONI vs Curah Hujan (<span <span class="keyword">class</span>="number">2022</span>-<span <span class="keyword">class</span>="number">2024</span>)**"</span>)
+        fig_scat = px.scatter(df_correl, x=<span <span class="keyword">class</span>="string">"oni"</span>, y=<span <span class="keyword">class</span>="string">"tp"</span>, trendline=<span <span class="keyword">class</span>="string">"ols"</span>,
+                              labels={<span <span class="keyword">class</span>="string">"oni"</span>: <span <span class="keyword">class</span>="string">"Indeks ONI (ENSO)"</span>, <span <span class="keyword">class</span>="string">"tp"</span>: <span <span class="keyword">class</span>="string">"Curah Hujan Rerata Spasial (mm)"</span>},
+                              color=<span <span class="keyword">class</span>="string">"tahun"</span>, color_continuous_scale=<span <span class="keyword">class</span>="string">"Viridis"</span>)
+        fig_scat.update_layout(font=dict(size=<span <span class="keyword">class</span>="number">14</span>))
+        st.plotly_chart(fig_scat, use_container_width=<span class="keyword">True</span>)
+        st.info(<span <span class="keyword">class</span>="string">"💡 **Interpretasi Curah Hujan:** Kemiringan tren linier negatif membuktikan bahwa penguatan indeks El Niño (ONI positif tinggi) berbanding lurus dengan penurunan drastis suplai curah hujan di perairan Selatan Jawa."</span>)
+
+    st.markdown(<span <span class="keyword">class</span>="string">"---"</span>)
+
+    <span <span class="keyword">class</span>=<span <span class="keyword">class</span>="string">"comment"</span>># --------------------------------------------------------------------------</span>
+    <span <span class="keyword">class</span>=<span <span class="keyword">class</span>="string">"comment"</span>># SUB-BAGIAN B: VISUALISASI BARU - KORELASI SPL VS ENSO</span>
+    <span <span class="keyword">class</span>=<span <span class="keyword">class</span>="string">"comment"</span>># --------------------------------------------------------------------------</span>
+    st.subheader(<span <span class="keyword">class</span>="string">"<span <span class="keyword">class</span>="number">2</span>. Hubungan Indeks ONI vs Suhu Permukaan Laut (SPL)"</span>)
+    col_s1, col_s2 = st.columns([<span <span class="keyword">class</span>="number">3</span>, <span <span class="keyword">class</span>="number">2</span>])
+    
+    <span <span class="keyword">class</span>=<span <span class="keyword">class</span>="string">"comment"</span>># Penyiapan data korelasi SPL vs ONI</span>
+    df_s_all = df_sst.copy()
+    <span class="keyword">if</span> df_s_all[<span <span class="keyword">class</span>="string">'sst'</span>].mean() &gt;/ <span <span class="keyword">class</span>="number">100</span>:
+        df_s_all[<span <span class="keyword">class</span>="string">'sst'</span>] = df_s_all[<span <span class="keyword">class</span>="string">'sst'</span>] - <span <span class="keyword">class</span>="number">273.15</span>
+        
+    df_s_monthly = df_s_all.groupby([<span <span class="keyword">class</span>="string">'tahun'</span>, <span <span class="keyword">class</span>="string">'bulan'</span>])[<span <span class="keyword">class</span>="string">'sst'</span>].mean().reset_index()
+    df_correl_sst = pd.merge(df_s_monthly, df_enso, left_on=[<span <span class="keyword">class</span>="string">'tahun'</span>, <span <span class="keyword">class</span>="string">'bulan'</span>], right_on=[<span <span class="keyword">class</span>="string">'year'</span>, <span <span class="keyword">class</span>="string">'month'</span>])
+    
+    with col_s1:
+        st.markdown(<span <span class="keyword">class</span>="string">"**Grafik Garis Ganda Tren Bulanan SPL vs Indeks ONI (Tahun <span <span class="keyword">class</span>="number">2023</span>)**"</span>)
+        df_s_2023 = df_sst[df_sst[<span <span class="keyword">class</span>="string">'tahun'</span>] == <span <span class="keyword">class</span>="number">2023</span>].copy()
+        <span class="keyword">if</span> df_s_2023[<span <span class="keyword">class</span>="string">'sst'</span>].mean() &gt;/ <span <span class="keyword">class</span>="number">100</span>:
+            df_s_2023[<span <span class="keyword">class</span>="string">'sst'</span>] = df_s_2023[<span <span class="keyword">class</span>="string">'sst'</span>] - <span <span class="keyword">class</span>="number">273.15</span>
+        df_s_2023[<span <span class="keyword">class</span>="string">'month'</span>] = df_s_2023[<span <span class="keyword">class</span>="string">'valid_time'</span>].dt.month
+        df_s_2023_monthly = df_s_2023.groupby(<span <span class="keyword">class</span>="string">'month'</span>)[<span <span class="keyword">class</span>="string">'sst'</span>].mean().reset_index()
+        
+        df_gabung_sst_2023 = pd.merge(df_s_2023_monthly, df_enso_2023, on=<span <span class="keyword">class</span>="string">'month'</span>)
+        df_gabung_sst_2023[<span <span class="keyword">class</span>="string">'nama_bulan'</span>] = [nama_bulan[m-<span <span class="keyword">class</span>="number">1</span>] <span class="keyword">for</span> m <span class="keyword">in</span> df_gabung_sst_2023[<span <span class="keyword">class</span>="string">'month'</span>]]
+        
+        fig_sst_enso = make_subplots(specs=[[{<span <span class="keyword">class</span>="string">"secondary_y"</span>: <span class="keyword">True</span>}]])
+        fig_sst_enso.add_trace(
+            gw.Scatter(x=df_gabung_sst_2023[<span <span class="keyword">class</span>="string">'nama_bulan'</span>], y=df_gabung_sst_2023[<span <span class="keyword">class</span>="string">'sst'</span>], name=<span <span class="keyword">class</span>="string">"SPL (°C)"</span>, marker_color=<span <span class="keyword">class</span>="string">'orange'</span>, mode=<span <span class="keyword">class</span>="string">'lines+markers'</span>),
+            secondary_y=<span class="keyword">False</span>,
+        )
+        fig_sst_enso.add_trace(
+            gw.Scatter(x=df_gabung_sst_2023[<span <span class="keyword">class</span>="string">'nama_bulan'</span>], y=df_gabung_sst_2023[<span <span class="keyword">class</span>="string">'oni'</span>], name=<span <span class="keyword">class</span>="string">"Indeks ONI (ENSO)"</span>, marker_color=<span <span class="keyword">class</span>="string">'crimson'</span>, mode=<span <span class="keyword">class</span>="string">'lines+markers'</span>, line=dict(dash=<span <span class="keyword">class</span>="string">'dash'</span>)),
+            secondary_y=<span class="keyword">True</span>,
+        )
+        fig_sst_enso.update_layout(xaxis_title=<span <span class="keyword">class</span>="string">"Bulan"</span>, font=dict(size=<span <span class="keyword">class</span>="number">14</span>))
+        fig_sst_enso.update_yaxes(title_text=<span <span class="keyword">class</span>="string">"&lt;b&gt;/Suhu Permukaan Laut / SPL (°C)&lt;/b&gt;/"</span>, secondary_y=<span class="keyword">False</span>)
+        fig_sst_enso.update_yaxes(title_text=<span <span class="keyword">class</span>="string">"&lt;b&gt;/Indeks ONI&lt;/b&gt;/"</span>, secondary_y=<span class="keyword">True</span>)
+        st.plotly_chart(fig_sst_enso, use_container_width=<span class="keyword">True</span>)
+        
+    with col_s2:
+        st.markdown(<span <span class="keyword">class</span>="string">"**Grafik Korelasi (Scatter Plot) Indeks ONI vs Rerata SPL (<span <span class="keyword">class</span>="number">2022</span>-<span <span class="keyword">class</span>="number">2024</span>)**"</span>)
+        fig_scat_sst = px.scatter(df_correl_sst, x=<span <span class="keyword">class</span>="string">"oni"</span>, y=<span <span class="keyword">class</span>="string">"sst"</span>, trendline=<span <span class="keyword">class</span>="string">"ols"</span>,
+                                  labels={<span <span class="keyword">class</span>="string">"oni"</span>: <span <span class="keyword">class</span>="string">"Indeks ONI (ENSO)"</span>, <span <span class="keyword">class</span>="string">"sst"</span>: <span <span class="keyword">class</span>="string">"Suhu Permukaan Laut Rerata (°C)"</span>},
+                                  color=<span <span class="keyword">class</span>="string">"tahun"</span>, color_continuous_scale=<span <span class="keyword">class</span>="string">"Electric"</span>)
+        fig_scat_sst.update_layout(font=dict(size=<span <span class="keyword">class</span>="number">14</span>))
+        st.plotly_chart(fig_scat_sst, use_container_width=<span class="keyword">True</span>)
+        st.info(<span <span class="keyword">class</span>="string">"💡 **Interpretasi SPL:** Fluktuasi SPL di perairan Selatan Jawa memiliki korelasi unik terhadap ONI. Saat terjadi El Niño kuat, penurunan SPL lokal sering kali diperkuat oleh intensifnya sistem angin monsun tenggara yang memicu fenomena *upwelling* kuat di sepanjang pantai."</span>)
+
+<span <span class="keyword">class</span>=<span <span class="keyword">class</span>="string">"comment"</span>># ==============================================================================</span>
+<span <span class="keyword">class</span>=<span <span class="keyword">class</span>="string">"comment"</span>># HALAMAN <span <span class="keyword">class</span>="number">5</span>: KARAKTERISTIK WINDROSE</span>
+<span <span class="keyword">class</span>=<span <span class="keyword">class</span>="string">"comment"</span>># ==============================================================================</span>
+<span class="keyword">elif</span> menu_halaman == <span <span class="keyword">class</span>="string">"💨 Karakteristik Windrose"</span>:
+    st.title(<span <span class="keyword">class</span>="string">"💨 Analisis Windrose Tahunan Interaktif"</span>)
+    st.markdown(<span <span class="keyword">class</span>="string">"Diagram windrose memperlihatkan dominasi arah embusan windrose serta distribusi kelas kecepatan angin per tahun."</span>)
+    st.markdown(<span <span class="keyword">class</span>="string">"---"</span>)
+    
+    df_wind[<span <span class="keyword">class</span>="string">'ws'</span>] = np.sqrt(df_wind[<span <span class="keyword">class</span>="string">'u10'</span>]**<span <span class="keyword">class</span>="number">2</span> + df_wind[<span <span class="keyword">class</span>="string">'v10'</span>]**<span <span class="keyword">class</span>="number">2</span>)
+    df_wind[<span <span class="keyword">class</span>="string">'wd'</span>] = np.arctan2(df_wind[<span <span class="keyword">class</span>="string">'u10'</span>], df_wind[<span <span class="keyword">class</span>="string">'v10'</span>]) * <span <span class="keyword">class</span>="number">180</span> / np.pi
+    df_wind[<span <span class="keyword">class</span>="string">'wd'</span>] = (df_wind[<span <span class="keyword">class</span>="string">'wd'</span>] + <span <span class="keyword">class</span>="number">360</span>) % <span <span class="keyword">class</span>="number">360</span>  
+    
+    col_w1, col_w2, col_w3 = st.columns(<span <span class="keyword">class</span>="number">3</span>)
+    tahun_w = [<span <span class="keyword">class</span>="number">2022</span>, <span <span class="keyword">class</span>="number">2023</span>, <span <span class="keyword">class</span>="number">2024</span>]
+    kolom_w = [col_w1, col_w2, col_w3]
+    
+    <span class="keyword">for</span> thn, col_target <span class="keyword">in</span> zip(tahun_w, kolom_w):
+        with col_target:
+            st.subheader(f<span <span class="keyword">class</span>="string">"Windrose Tahun {thn}"</span>)
+            df_w_year = df_wind[df_wind[<span <span class="keyword">class</span>="string">'tahun'</span>] == thn].dropna(subset=[<span <span class="keyword">class</span>="string">'wd'</span>, <span <span class="keyword">class</span>="string">'ws'</span>]).copy()
+            
+            <span class="keyword">if</span> <span class="keyword">not</span> df_w_year.empty:
+                df_w_year[<span <span class="keyword">class</span>="string">'Arah (Derajat)'</span>] = np.round(df_w_year[<span <span class="keyword">class</span>="string">'wd'</span>] / <span <span class="keyword">class</span>="number">22.5</span>) * <span <span class="keyword">class</span>="number">22.5</span>
+                df_w_year[<span <span class="keyword">class</span>="string">'Arah (Derajat)'</span>] = df_w_year[<span <span class="keyword">class</span>="string">'Arah (Derajat)'</span>].replace(<span <span class="keyword">class</span>="number">360.0</span>, <span <span class="keyword">class</span>="number">0.0</span>)
+                
+                <span <span class="keyword">class</span>=<span <span class="keyword">class</span>="string">"comment"</span>># Pengelompokan kelas kecepatan angin fisis</span>
+                bins = [<span <span class="keyword">class</span>="number">0</span>, <span <span class="keyword">class</span>="number">2</span>, <span <span class="keyword">class</span>="number">4</span>, <span <span class="keyword">class</span>="number">6</span>, <span <span class="keyword">class</span>="number">8</span>, <span <span class="keyword">class</span>="number">12</span>, np.inf]
+                labels = [<span <span class="keyword">class</span>="string">'<span <span class="keyword">class</span>="number">0</span>-<span <span class="keyword">class</span>="number">2</span> m/s'</span>, <span <span class="keyword">class</span>="string">'<span <span class="keyword">class</span>="number">2</span>-<span <span class="keyword">class</span>="number">4</span> m/s'</span>, <span <span class="keyword">class</span>="string">'<span <span class="keyword">class</span>="number">4</span>-<span <span class="keyword">class</span>="number">6</span> m/s'</span>, <span <span class="keyword">class</span>="string">'<span <span class="keyword">class</span>="number">6</span>-<span <span class="keyword">class</span>="number">8</span> m/s'</span>, <span <span class="keyword">class</span>="string">'<span <span class="keyword">class</span>="number">8</span>-<span <span class="keyword">class</span>="number">12</span> m/s'</span>, <span <span class="keyword">class</span>="string">'&gt;/<span <span class="keyword">class</span>="number">12</span> m/s'</span>]
+                df_w_year[<span <span class="keyword">class</span>="string">'Kecepatan Angin'</span>] = pd.cut(df_w_year[<span <span class="keyword">class</span>="string">'ws'</span>], bins=bins, labels=labels, right=<span class="keyword">False</span>)
+                
+                total_data = len(df_w_year)
+                df_grouped = df_w_year.groupby([<span <span class="keyword">class</span>="string">'Arah (Derajat)'</span>, <span <span class="keyword">class</span>="string">'Kecepatan Angin'</span>], observed=<span class="keyword">False</span>).size().reset_index(name=<span <span class="keyword">class</span>="string">'Count'</span>)
+                df_grouped[<span <span class="keyword">class</span>="string">'Frekuensi (%)'</span>] = (df_grouped[<span <span class="keyword">class</span>="string">'Count'</span>] / total_data) * <span <span class="keyword">class</span>="number">100</span>
+                df_grouped = df_grouped.sort_values(<span <span class="keyword">class</span>="string">'Arah (Derajat)'</span>)
+                
+                gaya_kompas = {
+                    <span <span class="keyword">class</span>="number">0.0</span>: <span <span class="keyword">class</span>="string">"N"</span>, <span <span class="keyword">class</span>="number">22.5</span>: <span <span class="keyword">class</span>="string">"NNE"</span>, <span <span class="keyword">class</span>="number">45.0</span>: <span <span class="keyword">class</span>="string">"NE"</span>, <span <span class="keyword">class</span>="number">67.5</span>: <span <span class="keyword">class</span>="string">"ENE"</span>,
+                    <span <span class="keyword">class</span>="number">90.0</span>: <span <span class="keyword">class</span>="string">"E"</span>, <span <span class="keyword">class</span>="number">112.5</span>: <span <span class="keyword">class</span>="string">"ESE"</span>, <span <span class="keyword">class</span>="number">135.0</span>: <span <span class="keyword">class</span>="string">"SE"</span>, <span <span class="keyword">class</span>="number">157.5</span>: <span <span class="keyword">class</span>="string">"SSE"</span>,
+                    <span <span class="keyword">class</span>="number">180.0</span>: <span <span class="keyword">class</span>="string">"S"</span>, <span <span class="keyword">class</span>="number">202.5</span>: <span <span class="keyword">class</span>="string">"SSW"</span>, <span <span class="keyword">class</span>="number">225.0</span>: <span <span class="keyword">class</span>="string">"SW"</span>, <span <span class="keyword">class</span>="number">247.5</span>: <span <span class="keyword">class</span>="string">"WSW"</span>,
+                    <span <span class="keyword">class</span>="number">270.0</span>: <span <span class="keyword">class</span>="string">"W"</span>, <span <span class="keyword">class</span>="number">292.5</span>: <span <span class="keyword">class</span>="string">"WNW"</span>, <span <span class="keyword">class</span>="number">315.0</span>: <span <span class="keyword">class</span>="string">"NW"</span>, <span <span class="keyword">class</span>="number">337.5</span>: <span <span class="keyword">class</span>="string">"NNW"</span>
+                }
+                df_grouped[<span <span class="keyword">class</span>="string">'Mata Angin'</span>] = df_grouped[<span <span class="keyword">class</span>="string">'Arah (Derajat)'</span>].map(gaya_kompas)
+                
+                fig_polar = px.bar_polar(
+                    df_grouped,
+                    r=<span <span class="keyword">class</span>="string">"Frekuensi (%)"</span>,
+                    theta=<span <span class="keyword">class</span>="string">"Mata Angin"</span>,
+                    color=<span <span class="keyword">class</span>="string">"Kecepatan Angin"</span>,
+                    color_discrete_sequence=px.colors.sequential.Viridis,
+                    template=<span <span class="keyword">class</span>="string">"plotly_white"</span>
+                )
+                
+                fig_polar.update_polars(angularaxis=dict(direction=<span <span class="keyword">class</span>="string">"clockwise"</span>, period=<span <span class="keyword">class</span>="number">16</span>))
+                
+                <span <span class="keyword">class</span>=<span <span class="keyword">class</span>="string">"comment"</span>># Perubahan: showlegend diubah menjadi <span class="keyword">True</span> agar keterangan warna kecepatan selalu muncul di tiap kolom</span>
+                fig_polar.update_layout(
+                    margin=dict(t=<span <span class="keyword">class</span>="number">30</span>, b=<span <span class="keyword">class</span>="number">20</span>, l=<span <span class="keyword">class</span>="number">15</span>, r=<span <span class="keyword">class</span>="number">15</span>),
+                    font=dict(size=<span <span class="keyword">class</span>="number">13</span>),
+                    showlegend=<span class="keyword">True</span>,
+                    legend=dict(
+                        title_text=<span <span class="keyword">class</span>="string">"Kecepatan"</span>,
+                        orientation=<span <span class="keyword">class</span>="string">"h"</span>,
+                        yanchor=<span <span class="keyword">class</span>="string">"bottom"</span>,
+                        y=-<span <span class="keyword">class</span>="number">0.5</span>,
+                        xanchor=<span <span class="keyword">class</span>="string">"center"</span>,
+                        x=<span <span class="keyword">class</span>="number">0.5</span>
+                    )
+                )
+                st.plotly_chart(fig_polar, use_container_width=<span class="keyword">True</span>)
+
+<span <span class="keyword">class</span>=<span <span class="keyword">class</span>="string">"comment"</span>># ==============================================================================</span>
+<span <span class="keyword">class</span>=<span <span class="keyword">class</span>="string">"comment"</span>># FOOTER IDENTITAS KELOMPOK (PALING BAWAH DASHBOARD)</span>
+<span <span class="keyword">class</span>=<span <span class="keyword">class</span>="string">"comment"</span>># ==============================================================================</span>
+st.markdown(<span <span class="keyword">class</span>="string">""</span>"
+    &lt;div <span class="keyword">class</span>=<span <span class="keyword">class</span>="string">"footer"</span>&gt;/
+        &lt;h4 style=<span <span class="keyword">class</span>="string">"color: <span <span class="keyword">class</span>="</span>comment<span <span class="keyword">class</span>="string">">#1E3A8A; margin-bottom: 8px; font-size: <span <span class="keyword">class</span>="number">1</span>.25rem; font-weight: <span <span class="keyword">class</span>="number">700</span>;"</span>&gt;/👥 Kelompok <span <span class="keyword">class</span>="number">1</span> Pengolahan Data Kelautan&lt;/h4&gt;/</span>
+        &lt;p style=<span <span class="keyword">class</span>="string">"color: <span <span class="keyword">class</span>="</span>comment<span <span class="keyword">class</span>="string">">#<span <span class="keyword">class</span>="number">475569</span>; font-size: 15px; max-width: 1100px; margin: <span <span class="keyword">class</span>="number">0</span> auto; line-height: <span <span class="keyword">class</span>="number">1.7</span>;"</span>&gt;/</span>
+            &lt;b&gt;/Ma'rifat Taqyalidain&lt;/b&gt;/ (L1C024017) &amp;nbsp;|&amp;nbsp; 
+            &lt;b&gt;/Fernika Dwi Utami&lt;/b&gt;/ (L1C024003) &amp;nbsp;|&amp;nbsp; 
+            &lt;b&gt;/Qifara Destu Carmelita&lt;/b&gt;/ (L1C024004) &amp;nbsp;|&amp;nbsp; 
+            &lt;b&gt;/Affin Adhiwinata&lt;/b&gt;/ (L1C024006) &amp;nbsp;|&amp;nbsp; 
+            &lt;b&gt;/Azkia Naura Ramadhani&lt;/b&gt;/ (L1C024007) &amp;nbsp;|&amp;nbsp; 
+            &lt;b&gt;/Rafi Saiful Islam&lt;/b&gt;/ (L1C024010) &amp;nbsp;|&amp;nbsp; 
+            &lt;b&gt;/Fathi Haidar Alghifari&lt;/b&gt;/ (L1C024020) &amp;nbsp;|&amp;nbsp;
+            &lt;b&gt;/Sellygia Moulisa Putri&lt;/b&gt;/ (L1C024045)
+        &lt;/p&gt;/
+    &lt;/div&gt;/
+<span <span class="keyword">class</span>="string">""</span>", unsafe_allow_html=<span class="keyword">True</span>)</pre></body></html>
